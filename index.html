@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Proyectos Educativos con Telegram Bot - Aplicación de Gestión Offline">
+    <title>Proyectos Educativos - Admin/Cliente</title>
+    <link rel="stylesheet" href="assets/styles/main.css">
+</head>
+<body>
+    <div id="app" class="app-container">
+        <header class="app-header">
+            <div class="container">
+                <h1 class="app-title">Proyectos Educativos</h1>
+                <nav class="app-nav">
+                    <button id="adminViewBtn" class="nav-btn active" data-view="admin">
+                        Admin
+                    </button>
+                    <button id="clientViewBtn" class="nav-btn" data-view="client">
+                        Cliente
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="container">
+                <div id="adminView" class="view-container active">
+                    <div class="view-header">
+                        <h2>Panel de Administración</h2>
+                        <p class="view-description">Gestiona proyectos educativos y configuración del bot de Telegram</p>
+                    </div>
+                    <div class="content-placeholder">
+                        <p>Contenido de administración se cargará aquí</p>
+                    </div>
+                </div>
+
+                <div id="clientView" class="view-container">
+                    <div class="view-header">
+                        <h2>Panel de Cliente</h2>
+                        <p class="view-description">Visualiza y consulta proyectos educativos disponibles</p>
+                    </div>
+                    <div class="content-placeholder">
+                        <p>Contenido de cliente se cargará aquí</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <div class="container">
+                <p>&copy; 2024 Proyectos Educativos. Aplicación Offline con SQL.js</p>
+            </div>
+        </footer>
+    </div>
+
+    <div id="loading" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>Inicializando base de datos...</p>
+    </div>
+
+    <script src="assets/lib/sql-wasm.js"></script>
+    <script type="module" src="assets/scripts/main.js"></script>
+</body>
+</html>
