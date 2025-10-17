@@ -14,10 +14,13 @@ A real-time quiz application with client workflow UI featuring login, waiting ro
 
 ### Technical Features
 - Real-time synchronization using Socket.IO
-- Session-based state management
+- **Session State Management** with comprehensive state model
+- **Cross-Tab Synchronization** using BroadcastChannel with localStorage fallback
 - **Client-side SQL.js persistence layer** with localStorage and IndexedDB fallback
+- **Event-driven architecture** with publish/subscribe pattern
 - Persistent session storage for reconnection handling
 - Comprehensive database schema for sessions, questions, clients, and submissions
+- **State API** with 35+ utility methods for actions, subscriptions, and queries
 - Mobile-responsive UI
 - Clean, modern interface
 
@@ -41,6 +44,8 @@ The server will start on port 3000 (or the PORT environment variable if set).
 
 - **Client Interface**: http://localhost:3000
 - **Admin Interface**: http://localhost:3000/admin
+- **State Management Demo**: http://localhost:3000/state-example.html
+- **State Management Tests**: http://localhost:3000/test-state-management.html
 
 ### Running a Quiz Session
 
@@ -182,11 +187,35 @@ To add new features:
 4. Update client logic in `public/client.js`
 5. Update UI components in `public/index.html` and `public/styles.css`
 
+## Session State Management
+
+This application includes a comprehensive session state management system with real-time cross-tab synchronization:
+
+### Key Features
+- **Cross-tab synchronization** using BroadcastChannel (with localStorage fallback)
+- **Complete state model** tracking admin control flow, questions, timers, and client statuses
+- **Event-driven architecture** with 14 action types and pub/sub pattern
+- **Database integration** with automatic event broadcasting
+- **StateAPI** with 35+ utility methods for easy integration
+
+### Documentation
+- **[SESSION_STATE_MANAGEMENT.md](SESSION_STATE_MANAGEMENT.md)** - Complete API reference
+- **[STATE_BUS_IMPLEMENTATION.md](STATE_BUS_IMPLEMENTATION.md)** - Implementation details
+- **[INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md)** - Integration examples
+- **[QUICKSTART_STATE_BUS.md](QUICKSTART_STATE_BUS.md)** - Quick start guide
+
+### Demo & Tests
+- Open `http://localhost:3000/state-example.html` for interactive demo
+- Open `http://localhost:3000/test-state-management.html` for automated tests (19 tests)
+- Try opening multiple tabs to see cross-tab synchronization in action
+
 ## Browser Support
 
 - Modern browsers with ES6+ support
 - WebAssembly support required for SQL.js (Chrome 57+, Firefox 52+, Safari 11+, Edge 16+)
-- WebSocket support required
+- BroadcastChannel support recommended (Chrome 54+, Firefox 38+, Safari 15.4+, Edge 79+)
+- Automatic fallback to localStorage events for older browsers
+- WebSocket support required for Socket.IO
 - localStorage or IndexedDB support required for persistence
 
 ## License
