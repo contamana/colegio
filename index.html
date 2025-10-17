@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Learning Playoffs – Client Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/theme.css" />
+  </head>
+  <body class="page" data-view-mode="client">
+    <header class="site-header">
+      <div class="site-header__content">
+        <h1 class="site-header__title">Learning Playoffs — Client Arena</h1>
+        <p class="site-header__description">
+          Place your vote, track the live leaderboard, and earn stars for your
+          team. Everything is fully responsive, supports assistive technology,
+          and ensures the right amount of contrast whether you are battling in
+          daylight or a dark lecture hall.
+        </p>
+        <div class="site-header__meta">
+          <span class="badge badge--live">
+            <span class="sr-only">Status:</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 4a8 8 0 018 8 8 8 0 01-8 8 8 8 0 01-8-8 8 8 0 018-8m0-2a10 10 0 100 20 10 10 0 000-20Z"
+              />
+            </svg>
+            Round in progress
+          </span>
+          <span class="badge">
+            Adaptive layout · WCAG AA contrast · Keyboard ready
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout-grid">
+      <section class="card card--highlight">
+        <header class="card__header">
+          <h2 class="card__title">Round timer</h2>
+          <span class="status-indicator">
+            <span class="dot" aria-hidden="true"></span>
+            synchronized in real time
+          </span>
+        </header>
+        <div class="timer" id="client-timer" data-timer data-duration="75">
+          <span class="timer__label">Time remaining</span>
+          <span class="timer__value" aria-live="polite">1:15</span>
+          <div class="timer__progress" aria-hidden="true">
+            <div class="timer__progress-bar"></div>
+          </div>
+          <p class="timer__supporting">
+            Votes close when the timer hits zero. You will receive guidance if
+            you run out of time.
+          </p>
+        </div>
+      </section>
+
+      <section class="card">
+        <header class="card__header">
+          <div>
+            <h2 class="card__title">Cast your vote</h2>
+            <p class="card__subtitle">
+              Each option comes with a hint to help you choose wisely.
+            </p>
+          </div>
+          <button class="button button--ghost" type="button" data-reset-votes>
+            Reset view
+          </button>
+        </header>
+        <div class="vote-grid" role="group" aria-label="Poll options">
+          <div class="vote-grid__options">
+            <article class="vote-option" data-option-id="alpha">
+              <h3 class="vote-option__title">Option Alpha</h3>
+              <p class="vote-option__meta">
+                Backed by community votes and strong supporting evidence.
+              </p>
+              <div class="vote-option__action">
+                <button class="button vote-option__button" type="button">
+                  Submit vote
+                </button>
+              </div>
+            </article>
+
+            <article class="vote-option" data-option-id="beta">
+              <h3 class="vote-option__title">Option Beta</h3>
+              <p class="vote-option__meta">
+                Ideal when speed matters and you want fewer moving parts.
+              </p>
+              <div class="vote-option__action">
+                <button class="button vote-option__button" type="button">
+                  Submit vote
+                </button>
+              </div>
+            </article>
+
+            <article class="vote-option" data-option-id="gamma">
+              <h3 class="vote-option__title">Option Gamma</h3>
+              <p class="vote-option__meta">
+                Offers extensive analytics and cross-team collaboration tools.
+              </p>
+              <div class="vote-option__action">
+                <button class="button vote-option__button" type="button">
+                  Submit vote
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="status-stack" aria-live="polite"></div>
+      </section>
+
+      <section class="card card--stretch" id="client-leaderboard-card">
+        <header class="card__header">
+          <div>
+            <h2 class="card__title">Leaderboard</h2>
+            <p class="card__subtitle">
+              Scores update with animation and highlight the round winner.
+            </p>
+          </div>
+        </header>
+        <div class="responsive-table-wrapper">
+          <table class="table" data-leaderboard>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Team</th>
+                <th scope="col">Score</th>
+                <th scope="col">Weekly momentum</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="leaderboard__row">
+                <td class="leaderboard__position" data-label="Rank">1</td>
+                <td class="leaderboard__name" data-label="Team">A-Team Rockets</td>
+                <td class="leaderboard__score" data-label="Score">78</td>
+                <td class="leaderboard__trend" data-label="Momentum">▲ +12%</td>
+              </tr>
+              <tr class="leaderboard__row">
+                <td class="leaderboard__position" data-label="Rank">2</td>
+                <td class="leaderboard__name" data-label="Team">Beta Builders</td>
+                <td class="leaderboard__score" data-label="Score">70</td>
+                <td class="leaderboard__trend" data-label="Momentum">▲ +6%</td>
+              </tr>
+              <tr class="leaderboard__row">
+                <td class="leaderboard__position" data-label="Rank">3</td>
+                <td class="leaderboard__name" data-label="Team">Gamma Gurus</td>
+                <td class="leaderboard__score" data-label="Score">66</td>
+                <td class="leaderboard__trend" data-label="Momentum">▼ −3%</td>
+              </tr>
+              <tr class="leaderboard__row">
+                <td class="leaderboard__position" data-label="Rank">4</td>
+                <td class="leaderboard__name" data-label="Team">Delta Dreamers</td>
+                <td class="leaderboard__score" data-label="Score">58</td>
+                <td class="leaderboard__trend" data-label="Momentum">▲ +1%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="guidance" aria-live="polite">
+          Top performers are marked with trophies and star ratings for fast
+          recognition. Rotate your device or shrink the window to preview the
+          mobile-friendly card layout.
+        </footer>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Experiencing a stuck vote or need to reset quickly? Refresh the page or
+      select the reset action above—your session guidance remains accessible.
+    </footer>
+
+    <script src="assets/js/ui-enhancements.js" defer></script>
+  </body>
+</html>
