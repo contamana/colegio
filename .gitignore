@@ -1,0 +1,32 @@
+# Editor directories and files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS files
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# User data (if implementing file-based persistence later)
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Build artifacts (for future use)
+dist/
+build/
