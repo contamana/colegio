@@ -4,7 +4,7 @@
  */
 
 class DatabaseService {
-  constructor() {
+  constructor(syncBus = null) {
     this.db = null;
     this.SQL = null;
     this.isInitialized = false;
@@ -12,6 +12,13 @@ class DatabaseService {
     this.DB_VERSION = 1;
     this.STORAGE_KEY = 'sqljs_quiz_db';
     this.useIndexedDB = false;
+    this.syncBus = syncBus;
+    this.enableSync = !!syncBus;
+  }
+
+  setSyncBus(syncBus) {
+    this.syncBus = syncBus;
+    this.enableSync = !!syncBus;
   }
 
   async initialize() {
@@ -297,6 +304,8 @@ class DatabaseService {
   saveSession(sessionData) {
     const { id, state, createdAt, startedAt = null, endedAt = null, questionCount = 0, currentQuestionIndex = -1 } = sessionData;
     
+    const isNew = !this.getSession(id);
+    
     this.db.run(`
       INSERT OR REPLACE INTO sessions 
       (id, state, created_at, started_at, ended_at, question_count, current_question_index)
@@ -304,6 +313,20 @@ class DatabaseService {
     `, [id, state, createdAt, startedAt, endedAt, questionCount, currentQuestionIndex]);
 
     this.saveDatabase();
+    
+    if (this.enableSync && this.syncBus) {
+      if (isNew) {
+        this.syncBus.publish('db:session_created', {
+          sessionId: id,
+          sessionData
+        });
+      } else {
+        this.syncBus.publish('db:session_updated', {
+          sessionId: id,
+          sessionData
+        });
+      }
+    }
   }
 
   getSession(sessionId) {
@@ -327,6 +350,13 @@ class DatabaseService {
     `, [state, sessionId]);
 
     this.saveDatabase();
+    
+    if (this.enableSync && this.syncBus) {
+      this.syncBus.publish('db:session_state_updated', {
+        sessionId,
+        state
+      });
+    }
   }
 
   updateSessionQuestionIndex(sessionId, questionIndex) {
@@ -335,11 +365,20 @@ class DatabaseService {
     `, [questionIndex, sessionId]);
 
     this.saveDatabase();
+    
+    if (this.enableSync && this.syncBus) {
+      this.syncBus.publish('db:session_question_updated', {
+        sessionId,
+        questionIndex
+      });
+    }
   }
 
   saveQuestion(questionData) {
     const { id, sessionId, questionIndex, text, options, correctAnswer, createdAt } = questionData;
     const optionsJson = JSON.stringify(options);
+
+    const isNew = !this.getQuestion(id);
 
     this.db.run(`
       INSERT OR REPLACE INTO questions 
@@ -348,6 +387,22 @@ class DatabaseService {
     `, [id, sessionId, questionIndex, text, optionsJson, correctAnswer, createdAt]);
 
     this.saveDatabase();
+    
+    if (this.enableSync && this.syncBus) {
+      if (isNew) {
+        this.syncBus.publish('db:question_created', {
+          questionId: id,
+          sessionId,
+          questionData
+        });
+      } else {
+        this.syncBus.publish('db:question_updated', {
+          questionId: id,
+          sessionId,
+          questionData
+        });
+      }
+    }
   }
 
   getQuestionsForSession(sessionId) {
@@ -383,6 +438,8 @@ class DatabaseService {
   saveClient(clientData) {
     const { id, sessionId, username, score = 0, stars = 0, joinedAt, lastActiveAt } = clientData;
 
+    const isNew = !this.getClient(id);
+
     this.db.run(`
       INSERT OR REPLACE INTO clients 
       (id, session_id, username, score, stars, joined_at, last_active_at)
@@ -390,6 +447,22 @@ class DatabaseService {
     `, [id, sessionId, username, score, stars, joinedAt, lastActiveAt]);
 
     this.saveDatabase();
+    
+    if (this.enableSync && this.syncBus) {
+      if (isNew) {
+        this.syncBus.publish('db:client_joined', {
+          clientId: id,
+          sessionId,
+          clientData
+        });
+      } else {
+        this.syncBus.publish('db:client_updated', {
+          clientId: id,
+          sessionId,
+          clientData
+        });
+      }
+    }
   }
 
   getClient(clientId) {
@@ -422,6 +495,18 @@ class DatabaseService {
     `, [score, stars, Date.now(), clientId]);
 
     this.saveDatabase();
+    
+    if (this.enableSync && this.syncBus) {
+      const client = this.getClient(clientId);
+      if (client) {
+        this.syncBus.publish('db:client_score_updated', {
+          clientId,
+          sessionId: client.session_id,
+          score,
+          stars
+        });
+      }
+    }
   }
 
   saveSubmission(submissionData) {
@@ -434,6 +519,21 @@ class DatabaseService {
     `, [clientId, questionId, answerId, isCorrect ? 1 : 0, submittedAt, pointsEarned]);
 
     this.saveDatabase();
+    
+    if (this.enableSync && this.syncBus) {
+      const question = this.getQuestion(questionId);
+      if (question) {
+        this.syncBus.publish('db:answer_submitted', {
+          clientId,
+          questionId,
+          sessionId: question.session_id,
+          answerId,
+          isCorrect,
+          submittedAt,
+          pointsEarned
+        });
+      }
+    }
   }
 
   getSubmissionsForClient(clientId) {
@@ -489,11 +589,23 @@ class DatabaseService {
   deleteSession(sessionId) {
     this.db.run('DELETE FROM sessions WHERE id = ?', [sessionId]);
     this.saveDatabase();
+    
+    if (this.enableSync && this.syncBus) {
+      this.syncBus.publish('db:session_deleted', { sessionId });
+    }
   }
 
   deleteClient(clientId) {
+    const client = this.getClient(clientId);
     this.db.run('DELETE FROM clients WHERE id = ?', [clientId]);
     this.saveDatabase();
+    
+    if (this.enableSync && this.syncBus && client) {
+      this.syncBus.publish('db:client_deleted', {
+        clientId,
+        sessionId: client.session_id
+      });
+    }
   }
 
   clearAllData() {
@@ -502,6 +614,10 @@ class DatabaseService {
     this.db.run('DELETE FROM questions');
     this.db.run('DELETE FROM sessions');
     this.saveDatabase();
+    
+    if (this.enableSync && this.syncBus) {
+      this.syncBus.publish('db:all_data_cleared', {});
+    }
   }
 
   rowToObject(columns, row) {

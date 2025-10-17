@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Session State Management - Tests</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h1 { color: #333; }
+    .test-suite {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .test-case {
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 4px;
+      border-left: 4px solid #ddd;
+    }
+    .test-case.pass {
+      background: #d4edda;
+      border-left-color: #28a745;
+      color: #155724;
+    }
+    .test-case.fail {
+      background: #f8d7da;
+      border-left-color: #dc3545;
+      color: #721c24;
+    }
+    .test-case.running {
+      background: #d1ecf1;
+      border-left-color: #17a2b8;
+      color: #0c5460;
+    }
+    .summary {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 4px;
+      margin-top: 20px;
+      font-weight: 600;
+    }
+    .summary.success { color: #28a745; }
+    .summary.failure { color: #dc3545; }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+    button:hover { background: #0056b3; }
+    .error-details {
+      font-family: monospace;
+      font-size: 12px;
+      background: #f8f9fa;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 4px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Session State Management - Test Suite</h1>
+  <button onclick="runTests()">Run Tests</button>
+  <div id="results"></div>
+
+  <script src="/node_modules/sql.js/dist/sql-wasm.js"></script>
+  <script src="db-service.js"></script>
+  <script src="sync-bus.js"></script>
+  <script src="session-state.js"></script>
+  <script src="state-api.js"></script>
+
+  <script>
+    let testResults = [];
+    
+    function assert(condition, message) {
+      if (!condition) {
+        throw new Error(message || 'Assertion failed');
+      }
+    }
+
+    function assertEqual(actual, expected, message) {
+      if (actual !== expected) {
+        throw new Error(`${message || 'Assertion failed'}: expected ${expected}, got ${actual}`);
+      }
+    }
+
+    function assertNotNull(value, message) {
+      if (value === null || value === undefined) {
+        throw new Error(message || 'Value is null or undefined');
+      }
+    }
+
+    async function runTest(name, testFn) {
+      const resultDiv = document.createElement('div');
+      resultDiv.className = 'test-case running';
+      resultDiv.textContent = `Running: ${name}...`;
+      document.getElementById('results').appendChild(resultDiv);
+
+      try {
+        await testFn();
+        resultDiv.className = 'test-case pass';
+        resultDiv.textContent = `✓ ${name}`;
+        testResults.push({ name, passed: true });
+      } catch (error) {
+        resultDiv.className = 'test-case fail';
+        resultDiv.innerHTML = `✗ ${name}<div class="error-details">${error.message}\n${error.stack}</div>`;
+        testResults.push({ name, passed: false, error: error.message });
+      }
+    }
+
+    async function runTests() {
+      document.getElementById('results').innerHTML = '';
+      testResults = [];
+
+      await runTestSuite();
+
+      const passed = testResults.filter(r => r.passed).length;
+      const total = testResults.length;
+      const summaryDiv = document.createElement('div');
+      summaryDiv.className = `summary ${passed === total ? 'success' : 'failure'}`;
+      summaryDiv.textContent = `Tests: ${passed}/${total} passed`;
+      document.getElementById('results').appendChild(summaryDiv);
+    }
+
+    async function runTestSuite() {
+      // Test SyncBus
+      await runTest('SyncBus: Initialize', async () => {
+        const bus = new SyncBus('test-channel');
+        assertNotNull(bus, 'SyncBus should be created');
+        bus.close();
+      });
+
+      await runTest('SyncBus: Publish and Subscribe', async () => {
+        const bus = new SyncBus('test-pub-sub');
+        let received = false;
+        
+        bus.subscribe('test:message', (payload) => {
+          received = true;
+          assertEqual(payload.data, 'hello', 'Payload data should match');
+        });
+
+        bus.publish('test:message', { data: 'hello' });
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        assert(received, 'Message should be received');
+        bus.close();
+      });
+
+      await runTest('SyncBus: Subscribe All', async () => {
+        const bus = new SyncBus('test-subscribe-all');
+        let count = 0;
+        
+        bus.subscribeAll((payload, metadata) => {
+          count++;
+        });
+
+        bus.publish('type1', { data: 1 });
+        bus.publish('type2', { data: 2 });
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        assertEqual(count, 2, 'Should receive all messages');
+        bus.close();
+      });
+
+      // Test SessionState
+      await runTest('SessionState: Create and initialize', async () => {
+        const state = new SessionState('test-session');
+        assertEqual(state.sessionId, 'test-session', 'Session ID should match');
+        assertEqual(state.phase, SessionPhase.CREATED, 'Initial phase should be CREATED');
+        assertEqual(state.clients.size, 0, 'Should have no clients initially');
+      });
+
+      await runTest('SessionState: Add and retrieve client', async () => {
+        const state = new SessionState('test-session');
+        state.addClient('client1', { username: 'Alice', score: 0, stars: 0 });
+        
+        assertEqual(state.clients.size, 1, 'Should have 1 client');
+        const client = state.getClient('client1');
+        assertNotNull(client, 'Client should exist');
+        assertEqual(client.username, 'Alice', 'Username should match');
+      });
+
+      await runTest('SessionState: Update client', async () => {
+        const state = new SessionState('test-session');
+        state.addClient('client1', { username: 'Alice', score: 0, stars: 0 });
+        state.updateClient('client1', { score: 50, stars: 5 });
+        
+        const client = state.getClient('client1');
+        assertEqual(client.score, 50, 'Score should be updated');
+        assertEqual(client.stars, 5, 'Stars should be updated');
+      });
+
+      await runTest('SessionState: Record answer', async () => {
+        const state = new SessionState('test-session');
+        state.addClient('client1', { username: 'Alice', score: 0, stars: 0 });
+        state.recordAnswer('client1', 'q1', { answerId: 'a' });
+        
+        const client = state.getClient('client1');
+        assert(client.hasAnsweredCurrent, 'Should mark as answered');
+        assertEqual(client.status, ClientStatus.ANSWERED, 'Status should be ANSWERED');
+      });
+
+      await runTest('SessionState: Timer management', async () => {
+        const state = new SessionState('test-session');
+        state.startTimer(30000, 'question');
+        
+        assert(state.timer.active, 'Timer should be active');
+        assertEqual(state.timer.duration, 30000, 'Duration should match');
+        assertEqual(state.timer.type, 'question', 'Type should match');
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        state.updateTimer();
+        assert(state.timer.remaining < 30000, 'Remaining time should decrease');
+        
+        state.stopTimer();
+        assert(!state.timer.active, 'Timer should be stopped');
+      });
+
+      await runTest('SessionState: Get leaderboard', async () => {
+        const state = new SessionState('test-session');
+        state.addClient('c1', { username: 'Alice', score: 100, stars: 10 });
+        state.addClient('c2', { username: 'Bob', score: 50, stars: 5 });
+        state.addClient('c3', { username: 'Charlie', score: 75, stars: 7 });
+        
+        const leaderboard = state.getLeaderboard();
+        assertEqual(leaderboard.length, 3, 'Should have 3 entries');
+        assertEqual(leaderboard[0].username, 'Alice', 'Alice should be first');
+        assertEqual(leaderboard[1].username, 'Charlie', 'Charlie should be second');
+        assertEqual(leaderboard[2].username, 'Bob', 'Bob should be third');
+      });
+
+      await runTest('SessionState: JSON serialization', async () => {
+        const state = new SessionState('test-session');
+        state.addClient('c1', { username: 'Alice', score: 100, stars: 10 });
+        state.setPhase(SessionPhase.ACTIVE);
+        
+        const json = state.toJSON();
+        assertNotNull(json.sessionId, 'JSON should have sessionId');
+        assertEqual(json.phase, SessionPhase.ACTIVE, 'Phase should be serialized');
+        
+        const restored = SessionState.fromJSON(json);
+        assertEqual(restored.sessionId, state.sessionId, 'Session ID should match');
+        assertEqual(restored.phase, state.phase, 'Phase should match');
+      });
+
+      // Test SessionStateManager
+      await runTest('SessionStateManager: Create session', async () => {
+        const bus = new SyncBus('test-manager');
+        const manager = new SessionStateManager(bus, null);
+        
+        const state = manager.createSession('test-session');
+        assertNotNull(state, 'Session should be created');
+        assertEqual(state.sessionId, 'test-session', 'Session ID should match');
+        
+        const retrieved = manager.getSession('test-session');
+        assertNotNull(retrieved, 'Session should be retrievable');
+        bus.close();
+      });
+
+      await runTest('SessionStateManager: Dispatch actions', async () => {
+        const bus = new SyncBus('test-dispatch');
+        const manager = new SessionStateManager(bus, null);
+        manager.createSession('test-session');
+        
+        let actionReceived = false;
+        manager.subscribe(ActionType.SESSION_STARTED, (action) => {
+          actionReceived = true;
+        });
+        
+        manager.dispatch({
+          type: ActionType.SESSION_STARTED,
+          sessionId: 'test-session'
+        });
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        assert(actionReceived, 'Action should be received by subscriber');
+        
+        const state = manager.getSession('test-session');
+        assertEqual(state.phase, SessionPhase.ACTIVE, 'Phase should be updated');
+        bus.close();
+      });
+
+      await runTest('SessionStateManager: Client join action', async () => {
+        const bus = new SyncBus('test-client-join');
+        const manager = new SessionStateManager(bus, null);
+        manager.createSession('test-session');
+        
+        manager.dispatch({
+          type: ActionType.CLIENT_JOINED,
+          sessionId: 'test-session',
+          clientId: 'client1',
+          clientData: { username: 'Alice', score: 0, stars: 0 }
+        });
+        
+        const state = manager.getSession('test-session');
+        assertEqual(state.clients.size, 1, 'Client should be added');
+        const client = state.getClient('client1');
+        assertEqual(client.username, 'Alice', 'Username should match');
+        bus.close();
+      });
+
+      // Test StateAPI
+      await runTest('StateAPI: Initialize', async () => {
+        const bus = new SyncBus('test-api');
+        const manager = new SessionStateManager(bus, null);
+        const api = new StateAPI(manager);
+        
+        assertNotNull(api, 'API should be created');
+        assertNotNull(api.stateManager, 'API should have state manager');
+        bus.close();
+      });
+
+      await runTest('StateAPI: Session actions', async () => {
+        const bus = new SyncBus('test-api-actions');
+        const manager = new SessionStateManager(bus, null);
+        const api = new StateAPI(manager);
+        
+        manager.createSession('test-session');
+        api.startSession('test-session');
+        
+        const state = api.getSession('test-session');
+        assertEqual(state.phase, SessionPhase.ACTIVE, 'Session should be started');
+        bus.close();
+      });
+
+      await runTest('StateAPI: Event subscriptions', async () => {
+        const bus = new SyncBus('test-api-events');
+        const manager = new SessionStateManager(bus, null);
+        const api = new StateAPI(manager);
+        
+        let eventFired = false;
+        api.onSessionStarted((action) => {
+          eventFired = true;
+        });
+        
+        manager.createSession('test-session');
+        api.startSession('test-session');
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        assert(eventFired, 'Event handler should be called');
+        bus.close();
+      });
+
+      await runTest('StateAPI: Query methods', async () => {
+        const bus = new SyncBus('test-api-query');
+        const manager = new SessionStateManager(bus, null);
+        const api = new StateAPI(manager);
+        
+        manager.createSession('test-session');
+        api.joinClient('test-session', 'client1', { username: 'Alice', score: 50, stars: 5 });
+        
+        const leaderboard = api.getLeaderboard('test-session');
+        assertEqual(leaderboard.length, 1, 'Should have 1 client in leaderboard');
+        assertEqual(leaderboard[0].username, 'Alice', 'Username should match');
+        
+        const client = api.getClient('test-session', 'client1');
+        assertNotNull(client, 'Client should be retrievable');
+        assertEqual(client.score, 50, 'Score should match');
+        bus.close();
+      });
+
+      // Test Database Integration
+      await runTest('DatabaseService: Initialize with SyncBus', async () => {
+        const dbService = new DatabaseService();
+        await dbService.initialize();
+        
+        const bus = new SyncBus('test-db-sync');
+        dbService.setSyncBus(bus);
+        
+        assert(dbService.enableSync, 'Sync should be enabled');
+        assertNotNull(dbService.syncBus, 'Sync bus should be set');
+        bus.close();
+      });
+
+      await runTest('DatabaseService: Save session broadcasts event', async () => {
+        const dbService = new DatabaseService();
+        await dbService.initialize();
+        
+        const bus = new SyncBus('test-db-session');
+        dbService.setSyncBus(bus);
+        
+        let eventReceived = false;
+        bus.subscribe('db:session_created', (payload) => {
+          eventReceived = true;
+          assertEqual(payload.sessionId, 'test-session-db', 'Session ID should match');
+        });
+        
+        dbService.saveSession({
+          id: 'test-session-db',
+          state: SessionPhase.CREATED,
+          createdAt: Date.now(),
+          questionCount: 0,
+          currentQuestionIndex: -1
+        });
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        assert(eventReceived, 'Database event should be broadcast');
+        bus.close();
+      });
+
+      await runTest('StateAPIFactory: Create complete setup', async () => {
+        const dbService = new DatabaseService();
+        await dbService.initialize();
+        
+        const { api, manager, syncBus } = StateAPIFactory.create(dbService, 'test-factory');
+        
+        assertNotNull(api, 'API should be created');
+        assertNotNull(manager, 'Manager should be created');
+        assertNotNull(syncBus, 'SyncBus should be created');
+        
+        syncBus.close();
+      });
+    }
+  </script>
+</body>
+</html>
