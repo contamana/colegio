@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Component Showcase – Learning Playoffs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <style>
+      .showcase-section {
+        margin-bottom: var(--space-xl);
+        padding: var(--space-xl) var(--space-lg);
+      }
+      
+      .showcase-section h2 {
+        margin-bottom: var(--space-lg);
+        color: var(--color-heading);
+        font-size: 1.5rem;
+      }
+      
+      .component-grid {
+        display: grid;
+        gap: var(--space-lg);
+      }
+      
+      @media (min-width: 48rem) {
+        .component-grid {
+          grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+        }
+      }
+      
+      .code-block {
+        background: rgba(0, 0, 0, 0.3);
+        padding: var(--space-sm);
+        border-radius: var(--radius-sm);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body class="page" data-view-mode="client">
+    <header class="site-header">
+      <div class="site-header__content">
+        <h1 class="site-header__title">Component Showcase</h1>
+        <p class="site-header__description">
+          A comprehensive preview of all available UI components, themes, and
+          interactive elements available in the Learning Playoffs system.
+        </p>
+        <div class="site-header__meta">
+          <button class="button button--ghost" onclick="toggleTheme()">
+            Toggle Admin/Client Theme
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Buttons -->
+      <section class="showcase-section">
+        <h2>Button Variants</h2>
+        <div class="component-grid">
+          <div>
+            <button class="button" type="button">Primary Button</button>
+          </div>
+          <div>
+            <button class="button button--secondary" type="button">
+              Secondary Button
+            </button>
+          </div>
+          <div>
+            <button class="button button--ghost" type="button">
+              Ghost Button
+            </button>
+          </div>
+          <div>
+            <button class="button button--danger" type="button">
+              Danger Button
+            </button>
+          </div>
+          <div>
+            <button class="button" type="button" disabled>
+              Disabled Button
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Status Banners -->
+      <section class="showcase-section">
+        <h2>Status Banners</h2>
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="status-banner status-banner--info">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>This is an informational banner for general updates.</span>
+          </div>
+          
+          <div class="status-banner status-banner--warning">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="timeout-message">Warning: Voting period has ended</span>
+          </div>
+          
+          <div class="status-banner status-banner--danger">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="error-message">Error: Something went wrong</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Star Ratings -->
+      <section class="showcase-section">
+        <h2>Star Rating System</h2>
+        <div class="component-grid">
+          <div class="card">
+            <h3>5.0 Rating</h3>
+            <span class="star-rating" role="img" aria-label="5 out of 5 stars">
+              <span class="star-rating__icons">
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon">★</span>
+              </span>
+            </span>
+          </div>
+          
+          <div class="card">
+            <h3>4.5 Rating</h3>
+            <span class="star-rating" role="img" aria-label="4.5 out of 5 stars">
+              <span class="star-rating__icons">
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon">⯨</span>
+              </span>
+            </span>
+          </div>
+          
+          <div class="card">
+            <h3>3.0 Rating</h3>
+            <span class="star-rating" role="img" aria-label="3 out of 5 stars">
+              <span class="star-rating__icons">
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon">★</span>
+                <span class="star-rating__icon" style="opacity: 0.3;">☆</span>
+                <span class="star-rating__icon" style="opacity: 0.3;">☆</span>
+              </span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Badges -->
+      <section class="showcase-section">
+        <h2>Badges</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+          <span class="badge badge--live">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 4a8 8 0 018 8 8 8 0 01-8 8 8 8 0 01-8-8 8 8 0 018-8m0-2a10 10 0 100 20 10 10 0 000-20Z" />
+            </svg>
+            Live Status
+          </span>
+          <span class="badge">Responsive</span>
+          <span class="badge">WCAG AA</span>
+          <span class="badge">Keyboard Ready</span>
+        </div>
+      </section>
+
+      <!-- Cards -->
+      <section class="showcase-section">
+        <h2>Card Variants</h2>
+        <div class="component-grid">
+          <div class="card">
+            <div class="card__header">
+              <div>
+                <h3 class="card__title">Standard Card</h3>
+                <p class="card__subtitle">With subtitle</p>
+              </div>
+            </div>
+            <p>This is a standard card with normal styling and backdrop filter.</p>
+          </div>
+          
+          <div class="card card--highlight">
+            <div class="card__header">
+              <h3 class="card__title">Highlighted Card</h3>
+            </div>
+            <p>This card has enhanced visual prominence with gradient overlay.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Form Controls -->
+      <section class="showcase-section">
+        <h2>Form Elements</h2>
+        <div class="card" style="max-width: 32rem;">
+          <div class="form-control">
+            <label for="demo-input">Text Input</label>
+            <input
+              type="text"
+              id="demo-input"
+              class="input"
+              placeholder="Enter text here"
+            />
+          </div>
+          
+          <div class="form-control">
+            <label for="demo-number">Number Input</label>
+            <input
+              type="number"
+              id="demo-number"
+              class="input"
+              value="5"
+              min="1"
+              max="10"
+            />
+          </div>
+          
+          <div class="form-control">
+            <label for="demo-select">Select Dropdown</label>
+            <select id="demo-select" class="select">
+              <option>Option One</option>
+              <option>Option Two</option>
+              <option>Option Three</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Leaderboard Sample -->
+      <section class="showcase-section">
+        <h2>Leaderboard Table</h2>
+        <div class="card">
+          <div class="responsive-table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Team</th>
+                  <th scope="col">Score</th>
+                  <th scope="col">Rating</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="leaderboard__row leaderboard__row--winner">
+                  <td class="leaderboard__position" data-label="Rank">
+                    <span class="star-rating__icon" aria-hidden="true">🏆</span> 1
+                  </td>
+                  <td class="leaderboard__name" data-label="Team">Top Team</td>
+                  <td class="leaderboard__score" data-label="Score">98</td>
+                  <td data-label="Rating">
+                    <span class="star-rating">
+                      <span class="star-rating__icons">
+                        <span class="star-rating__icon">★★★★★</span>
+                      </span>
+                    </span>
+                  </td>
+                </tr>
+                <tr class="leaderboard__row">
+                  <td class="leaderboard__position" data-label="Rank">2</td>
+                  <td class="leaderboard__name" data-label="Team">Second Place</td>
+                  <td class="leaderboard__score" data-label="Score">85</td>
+                  <td data-label="Rating">
+                    <span class="star-rating">
+                      <span class="star-rating__icons">
+                        <span class="star-rating__icon">★★★★⯨</span>
+                      </span>
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Loading States -->
+      <section class="showcase-section">
+        <h2>Loading States</h2>
+        <div class="component-grid">
+          <div class="card" style="position: relative; height: 12rem;">
+            <p>Card with loading overlay (click "Show Loading" to test)</p>
+            <button class="button" onclick="showDemoLoading(this)">
+              Show Loading
+            </button>
+          </div>
+          
+          <div class="card">
+            <p>Button loading state:</p>
+            <button class="button" onclick="showButtonLoading(this)">
+              Test Loading
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Timer Preview -->
+      <section class="showcase-section">
+        <h2>Timer Component</h2>
+        <div class="card" style="max-width: 28rem; margin: 0 auto;">
+          <div class="timer" data-timer data-duration="30">
+            <span class="timer__label">Demo countdown</span>
+            <span class="timer__value" aria-live="polite">0:30</span>
+            <div class="timer__progress" aria-hidden="true">
+              <div class="timer__progress-bar"></div>
+            </div>
+            <p class="timer__supporting">
+              This timer will count down for 30 seconds to demonstrate the UI.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Accessibility Notes -->
+      <section class="showcase-section">
+        <h2>Accessibility Features</h2>
+        <div class="card guidance">
+          <h3 class="section-title">WCAG 2.1 AA Compliance</h3>
+          <ul style="margin: var(--space-md) 0; padding-left: var(--space-lg);">
+            <li>All text meets 4.5:1 contrast ratio</li>
+            <li>Keyboard navigation fully supported (try Tab key)</li>
+            <li>Screen reader announcements via aria-live regions</li>
+            <li>Semantic HTML with proper headings hierarchy</li>
+            <li>Focus indicators visible on all interactive elements</li>
+            <li>Reduced motion support for animations</li>
+          </ul>
+          <p><strong>Test it:</strong> Try navigating this page with keyboard only, or enable a screen reader to hear announcements.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Component showcase demonstrating all UI elements. Toggle between themes
+      to see color variations. Resize window to test responsive behavior.
+    </footer>
+
+    <script src="../assets/js/ui-enhancements.js" defer></script>
+    <script>
+      function toggleTheme() {
+        const body = document.body;
+        if (body.classList.contains('theme-client')) {
+          body.classList.remove('theme-client');
+          body.classList.add('theme-admin');
+          body.dataset.viewMode = 'admin';
+        } else {
+          body.classList.remove('theme-admin');
+          body.classList.add('theme-client');
+          body.dataset.viewMode = 'client';
+        }
+      }
+
+      function showDemoLoading(button) {
+        const card = button.closest('.card');
+        const event = new CustomEvent('loading:show', {
+          detail: { target: card }
+        });
+        document.dispatchEvent(event);
+
+        setTimeout(() => {
+          const hideEvent = new CustomEvent('loading:hide', {
+            detail: { target: card }
+          });
+          document.dispatchEvent(hideEvent);
+        }, 2000);
+      }
+
+      function showButtonLoading(button) {
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.innerHTML = `
+          <svg class="loading-overlay__spinner" style="width: 1rem; height: 1rem; border-width: 2px; display: inline-block;" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          </svg>
+          Loading...
+        `;
+
+        setTimeout(() => {
+          button.disabled = false;
+          button.textContent = originalText;
+        }, 2000);
+      }
+    </script>
+  </body>
+</html>

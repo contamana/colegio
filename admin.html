@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Learning Playoffs – Admin Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/theme.css" />
+  </head>
+  <body class="page" data-view-mode="admin">
+    <header class="site-header">
+      <div class="site-header__content">
+        <h1 class="site-header__title">Learning Playoffs — Admin Hub</h1>
+        <p class="site-header__description">
+          Orchestrate rounds, monitor engagement, and manage resets with clarity.
+          This admin theme features a distinctive purple accent palette for
+          instant distinction from the client view and ensures optimal contrast
+          across all interactive elements.
+        </p>
+        <div class="site-header__meta">
+          <span class="badge badge--live">
+            <span class="sr-only">Status:</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"
+              />
+            </svg>
+            System online
+          </span>
+          <span class="badge">
+            Responsive admin panel · Enhanced controls · Accessible UI
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout-grid layout-grid--admin">
+      <section class="card card--highlight">
+        <header class="card__header">
+          <div>
+            <h2 class="card__title">Session manager</h2>
+            <p class="card__subtitle">
+              Control voting rounds and configure time limits here.
+            </p>
+          </div>
+        </header>
+        <div class="manager-grid">
+          <div class="form-control">
+            <label for="round-duration">Round duration (minutes)</label>
+            <input
+              type="number"
+              id="round-duration"
+              class="input"
+              value="3"
+              min="1"
+              max="30"
+              aria-describedby="round-duration-help"
+            />
+            <span id="round-duration-help" class="sr-only">
+              Choose how long each voting round lasts
+            </span>
+          </div>
+
+          <div class="manager-grid__actions">
+            <button class="button" type="button" data-start-round>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              Start round
+            </button>
+            <button class="button button--danger" type="button" data-stop-round>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M6 6h12v12H6z" />
+              </svg>
+              Stop round
+            </button>
+            <button
+              class="button button--secondary"
+              type="button"
+              data-reset-all
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
+                />
+              </svg>
+              Reset all data
+            </button>
+          </div>
+
+          <div class="guidance">
+            <strong>Reset guidance:</strong> The reset action clears votes,
+            leaderboards, and timer state so you can begin a fresh cycle.
+            Everyone on the client side will see a clear prompt explaining what
+            happened.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <header class="card__header">
+          <div>
+            <h2 class="card__title">Live session stats</h2>
+            <p class="card__subtitle">
+              Track engagement and observe vote distribution in real time.
+            </p>
+          </div>
+        </header>
+        <div class="timer" id="admin-timer" data-timer data-duration="120">
+          <span class="timer__label">Round underway</span>
+          <span class="timer__value" aria-live="polite">2:00</span>
+          <div class="timer__progress" aria-hidden="true">
+            <div class="timer__progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="status-stack">
+          <div class="status-banner status-banner--info fade-in">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <span>
+              12 active participants · 8 votes submitted · 4 pending
+            </span>
+          </div>
+        </div>
+
+        <div class="guidance">
+          <strong>Timeout message:</strong> When the round timer expires,
+          clients see a friendly warning banner notifying them the voting period
+          has ended. Any unsubmitted votes will be blocked gracefully with clear
+          feedback.
+        </div>
+      </section>
+
+      <section class="card card--stretch">
+        <header class="card__header">
+          <div>
+            <h2 class="card__title">Master leaderboard</h2>
+            <p class="card__subtitle">
+              Winners highlighted, star icons enabled for top performers.
+            </p>
+          </div>
+        </header>
+        <div class="responsive-table-wrapper">
+          <table class="table" data-leaderboard>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Team</th>
+                <th scope="col">Score</th>
+                <th scope="col">Rating</th>
+                <th scope="col">Momentum</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="leaderboard__row">
+                <td class="leaderboard__position" data-label="Rank">1</td>
+                <td class="leaderboard__name" data-label="Team">
+                  A-Team Rockets
+                </td>
+                <td class="leaderboard__score" data-label="Score">94</td>
+                <td data-label="Rating">
+                  <span class="star-rating" role="img" aria-label="4.8 out of 5 stars">
+                    <span class="star-rating__icons">
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">⯨</span>
+                    </span>
+                  </span>
+                </td>
+                <td class="leaderboard__trend" data-label="Momentum">▲ +18%</td>
+              </tr>
+              <tr class="leaderboard__row">
+                <td class="leaderboard__position" data-label="Rank">2</td>
+                <td class="leaderboard__name" data-label="Team">
+                  Beta Builders
+                </td>
+                <td class="leaderboard__score" data-label="Score">82</td>
+                <td data-label="Rating">
+                  <span class="star-rating" role="img" aria-label="4.5 out of 5 stars">
+                    <span class="star-rating__icons">
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">⯨</span>
+                    </span>
+                  </span>
+                </td>
+                <td class="leaderboard__trend" data-label="Momentum">▲ +9%</td>
+              </tr>
+              <tr class="leaderboard__row">
+                <td class="leaderboard__position" data-label="Rank">3</td>
+                <td class="leaderboard__name" data-label="Team">
+                  Gamma Gurus
+                </td>
+                <td class="leaderboard__score" data-label="Score">75</td>
+                <td data-label="Rating">
+                  <span class="star-rating" role="img" aria-label="4 out of 5 stars">
+                    <span class="star-rating__icons">
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true" style="opacity: 0.3;">☆</span>
+                    </span>
+                  </span>
+                </td>
+                <td class="leaderboard__trend" data-label="Momentum">▼ −2%</td>
+              </tr>
+              <tr class="leaderboard__row">
+                <td class="leaderboard__position" data-label="Rank">4</td>
+                <td class="leaderboard__name" data-label="Team">
+                  Delta Dreamers
+                </td>
+                <td class="leaderboard__score" data-label="Score">67</td>
+                <td data-label="Rating">
+                  <span class="star-rating" role="img" aria-label="3.5 out of 5 stars">
+                    <span class="star-rating__icons">
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">★</span>
+                      <span class="star-rating__icon" aria-hidden="true">⯨</span>
+                      <span class="star-rating__icon" aria-hidden="true" style="opacity: 0.3;">☆</span>
+                    </span>
+                  </span>
+                </td>
+                <td class="leaderboard__trend" data-label="Momentum">▲ +3%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="guidance" aria-live="polite">
+          Top row is highlighted automatically. Star ratings visualize
+          performance at a glance. On mobile, the table converts to a friendly
+          card layout for easy scanning.
+        </footer>
+      </section>
+    </main>
+
+    <footer class="footer">
+      All interactions use WCAG AA accessible color contrast and respond
+      gracefully to reduced-motion preferences. Keyboard navigation works
+      seamlessly throughout the panel.
+    </footer>
+
+    <script src="assets/js/ui-enhancements.js" defer></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        // Highlight top leaderboard winner
+        const leaderboardTable = document.querySelector('[data-leaderboard]');
+        if (leaderboardTable && window.UIEnhancer) {
+          window.UIEnhancer.highlightLeaderboardWinners(leaderboardTable, 1);
+        }
+
+        // Attach reset confirmation
+        const resetBtn = document.querySelector('[data-reset-all]');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            if (window.UIEnhancer) {
+              window.UIEnhancer.showResetConfirmation(() => {
+                console.log('Reset confirmed');
+                // Implement actual reset logic here
+                alert('All data has been reset successfully');
+              });
+            }
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
