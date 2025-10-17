@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learning Playoffs - Admin Dashboard</title>
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin-page">
+  <header class="header">
+    <div class="header-container">
+      <h1 class="header-title">Learning Playoffs Admin</h1>
+      <div class="header-actions">
+        <span id="adminUser" class="text-secondary"></span>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="tabs">
+      <button class="tab active" data-tab="session">Session Configuration</button>
+      <button class="tab" data-tab="questions">Questions</button>
+      <button class="tab" data-tab="roster">Client Roster</button>
+      <button class="tab" data-tab="control">Session Control</button>
+      <button class="tab" data-tab="results">Results</button>
+      <button class="tab" data-tab="leaderboard">Leaderboard</button>
+    </div>
+
+    <!-- Session Configuration Tab -->
+    <div id="tab-session" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Session Configuration</h2>
+          <p class="card-subtitle">Create and configure quiz sessions</p>
+        </div>
+        
+        <form id="sessionForm" class="question-form">
+          <div class="form-group">
+            <label for="sessionName">Session Name</label>
+            <input 
+              type="text" 
+              id="sessionName" 
+              class="form-input" 
+              placeholder="e.g., Mathematics Quiz - Week 1"
+              required
+            >
+          </div>
+          
+          <div class="form-group">
+            <label for="questionDuration">Question Duration (seconds)</label>
+            <input 
+              type="number" 
+              id="questionDuration" 
+              class="form-input" 
+              value="60"
+              min="10"
+              max="300"
+              required
+            >
+          </div>
+          
+          <button type="submit" class="btn btn-primary">Create Session</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Current Session</h2>
+        </div>
+        <div id="currentSessionInfo">
+          <p class="text-secondary">No active session</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Questions Tab -->
+    <div id="tab-questions" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Add Question</h2>
+          <p class="card-subtitle">Create questions with three answer options</p>
+        </div>
+        
+        <form id="questionForm" class="question-form">
+          <div class="form-group">
+            <label for="questionText">Question</label>
+            <input 
+              type="text" 
+              id="questionText" 
+              class="form-input" 
+              placeholder="Enter your question here"
+              required
+            >
+          </div>
+          
+          <div class="answer-options">
+            <div class="answer-option" id="option-1">
+              <input type="radio" name="correctAnswer" value="1" id="correct-1" required>
+              <label for="correct-1" class="sr-only">Mark as correct answer</label>
+              <input 
+                type="text" 
+                id="answer1" 
+                class="form-input" 
+                placeholder="Answer option 1"
+                required
+              >
+            </div>
+            
+            <div class="answer-option" id="option-2">
+              <input type="radio" name="correctAnswer" value="2" id="correct-2">
+              <label for="correct-2" class="sr-only">Mark as correct answer</label>
+              <input 
+                type="text" 
+                id="answer2" 
+                class="form-input" 
+                placeholder="Answer option 2"
+                required
+              >
+            </div>
+            
+            <div class="answer-option" id="option-3">
+              <input type="radio" name="correctAnswer" value="3" id="correct-3">
+              <label for="correct-3" class="sr-only">Mark as correct answer</label>
+              <input 
+                type="text" 
+                id="answer3" 
+                class="form-input" 
+                placeholder="Answer option 3"
+                required
+              >
+            </div>
+          </div>
+          
+          <p class="help-text">Select the radio button next to the correct answer</p>
+          
+          <button type="submit" class="btn btn-primary">Add Question</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Question List</h2>
+          <p class="card-subtitle" id="questionCount">0 questions</p>
+        </div>
+        <div id="questionList" class="question-list">
+          <p class="text-secondary">No questions yet. Add your first question above.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Client Roster Tab -->
+    <div id="tab-roster" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="card-title">Client Roster</h2>
+              <p class="card-subtitle">Real-time client connections and status</p>
+            </div>
+            <button id="addMockClientsBtn" class="btn btn-secondary btn-sm">Add Mock Clients</button>
+          </div>
+        </div>
+        
+        <div id="clientRoster" class="client-roster">
+          <p class="text-secondary">No clients connected</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session Control Tab -->
+    <div id="tab-control" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Session Control</h2>
+          <p class="card-subtitle">Start session and dispatch questions</p>
+        </div>
+        
+        <div id="controlAlert" class="alert alert-info mb-2">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Create a session and add questions to begin</span>
+        </div>
+        
+        <div class="session-controls mb-2">
+          <button id="startSessionBtn" class="btn btn-success" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            Start Session
+          </button>
+          
+          <button id="endSessionBtn" class="btn btn-danger" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 6h12v12H6z" />
+            </svg>
+            End Session
+          </button>
+        </div>
+
+        <div id="questionControls"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Current Question</h2>
+        </div>
+        
+        <div id="currentQuestionDisplay">
+          <p class="text-secondary">No question active</p>
+        </div>
+        
+        <div id="questionTimer" class="timer-display hidden">00:00</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live Voting Status</h2>
+        </div>
+        <div id="votingStatus">
+          <p class="text-secondary">No active voting</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Tab -->
+    <div id="tab-results" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Question Results</h2>
+          <p class="card-subtitle">View answers and award stars</p>
+        </div>
+        
+        <div id="resultsContent">
+          <p class="text-secondary">No results available yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaderboard Tab -->
+    <div id="tab-leaderboard" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="card-title">Final Leaderboard</h2>
+              <p class="card-subtitle">Session rankings and scores</p>
+            </div>
+            <button id="resetSessionBtn" class="btn btn-danger btn-sm">Reset Session</button>
+          </div>
+        </div>
+        
+        <div id="leaderboardContent" class="leaderboard">
+          <p class="text-secondary">No leaderboard data available</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmModalTitle">Confirm Action</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="confirmModalCancel" class="btn btn-secondary">Cancel</button>
+        <button id="confirmModalConfirm" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/lib/sql-wasm.js"></script>
+  <script type="module" src="assets/js/database.js"></script>
+  <script type="module" src="assets/js/sync-service.js"></script>
+  <script type="module" src="assets/js/admin.js"></script>
+</body>
+</html>
