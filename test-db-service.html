@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database Service Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .test-section {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .success {
+      color: green;
+    }
+    .error {
+      color: red;
+    }
+    h1 {
+      color: #333;
+    }
+    h2 {
+      color: #666;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    pre {
+      background: #f0f0f0;
+      padding: 10px;
+      border-radius: 3px;
+      overflow-x: auto;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button:hover {
+      background: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <h1>Database Service Test</h1>
+  
+  <div class="test-section">
+    <h2>Test Controls</h2>
+    <button onclick="runAllTests()">Run All Tests</button>
+    <button onclick="clearDatabase()">Clear Database</button>
+    <button onclick="viewDatabase()">View Database Contents</button>
+  </div>
+
+  <div id="results"></div>
+
+  <script src="/node_modules/sql.js/dist/sql-wasm.js"></script>
+  <script src="/db-service.js"></script>
+  <script>
+    let db = null;
+
+    async function initDB() {
+      if (!db) {
+        db = new DatabaseService();
+        await db.initialize();
+        log('✓ Database initialized successfully', 'success');
+      }
+      return db;
+    }
+
+    function log(message, type = 'info') {
+      const div = document.createElement('div');
+      div.className = `test-section ${type}`;
+      div.innerHTML = `<p>${message}</p>`;
+      document.getElementById('results').appendChild(div);
+    }
+
+    function logObject(title, obj) {
+      const div = document.createElement('div');
+      div.className = 'test-section';
+      div.innerHTML = `<h2>${title}</h2><pre>${JSON.stringify(obj, null, 2)}</pre>`;
+      document.getElementById('results').appendChild(div);
+    }
+
+    async function clearResults() {
+      document.getElementById('results').innerHTML = '';
+    }
+
+    async function runAllTests() {
+      await clearResults();
+      
+      try {
+        await initDB();
+        
+        // Test 1: Create session
+        log('Test 1: Creating session...', 'info');
+        const sessionId = 'test-session-' + Date.now();
+        db.saveSession({
+          id: sessionId,
+          state: 'LOBBY',
+          createdAt: Date.now(),
+          questionCount: 0,
+          currentQuestionIndex: -1
+        });
+        
+        const session = db.getSession(sessionId);
+        if (session && session.id === sessionId) {
+          log('✓ Session created and retrieved successfully', 'success');
+          logObject('Session Data', session);
+        } else {
+          log('✗ Failed to create/retrieve session', 'error');
+          return;
+        }
+
+        // Test 2: Create client
+        log('Test 2: Creating client...', 'info');
+        const clientId = 'test-client-' + Date.now();
+        db.saveClient({
+          id: clientId,
+          sessionId: sessionId,
+          username: 'Test User',
+          score: 0,
+          stars: 0,
+          joinedAt: Date.now(),
+          lastActiveAt: Date.now()
+        });
+
+        const client = db.getClient(clientId);
+        if (client && client.id === clientId) {
+          log('✓ Client created and retrieved successfully', 'success');
+          logObject('Client Data', client);
+        } else {
+          log('✗ Failed to create/retrieve client', 'error');
+          return;
+        }
+
+        // Test 3: Create question
+        log('Test 3: Creating question...', 'info');
+        const questionId = 'test-question-' + Date.now();
+        db.saveQuestion({
+          id: questionId,
+          sessionId: sessionId,
+          questionIndex: 0,
+          text: 'What is 2 + 2?',
+          options: [
+            { id: 'a', text: '3' },
+            { id: 'b', text: '4' },
+            { id: 'c', text: '5' },
+            { id: 'd', text: '6' }
+          ],
+          correctAnswer: 'b',
+          createdAt: Date.now()
+        });
+
+        const question = db.getQuestion(questionId);
+        if (question && question.id === questionId) {
+          log('✓ Question created and retrieved successfully', 'success');
+          logObject('Question Data', question);
+        } else {
+          log('✗ Failed to create/retrieve question', 'error');
+          return;
+        }
+
+        // Test 4: Create submission
+        log('Test 4: Creating submission...', 'info');
+        db.saveSubmission({
+          clientId: clientId,
+          questionId: questionId,
+          answerId: 'b',
+          isCorrect: true,
+          submittedAt: Date.now(),
+          pointsEarned: 100
+        });
+
+        const submissions = db.getSubmissionsForClient(clientId);
+        if (submissions.length > 0) {
+          log('✓ Submission created and retrieved successfully', 'success');
+          logObject('Submission Data', submissions);
+        } else {
+          log('✗ Failed to create/retrieve submission', 'error');
+          return;
+        }
+
+        // Test 5: Update client score
+        log('Test 5: Updating client score...', 'info');
+        db.updateClientScore(clientId, 100, 1);
+        const updatedClient = db.getClient(clientId);
+        if (updatedClient.score === 100 && updatedClient.stars === 1) {
+          log('✓ Client score updated successfully', 'success');
+          logObject('Updated Client', updatedClient);
+        } else {
+          log('✗ Failed to update client score', 'error');
+          return;
+        }
+
+        // Test 6: Get questions for session
+        log('Test 6: Retrieving questions for session...', 'info');
+        const questions = db.getQuestionsForSession(sessionId);
+        if (questions.length === 1) {
+          log('✓ Questions retrieved successfully', 'success');
+          logObject('Session Questions', questions);
+        } else {
+          log('✗ Failed to retrieve session questions', 'error');
+          return;
+        }
+
+        // Test 7: Get clients for session
+        log('Test 7: Retrieving clients for session...', 'info');
+        const clients = db.getClientsForSession(sessionId);
+        if (clients.length === 1) {
+          log('✓ Clients retrieved successfully', 'success');
+          logObject('Session Clients', clients);
+        } else {
+          log('✗ Failed to retrieve session clients', 'error');
+          return;
+        }
+
+        log('🎉 All tests passed!', 'success');
+        
+      } catch (error) {
+        log('✗ Test failed with error: ' + error.message, 'error');
+        console.error(error);
+      }
+    }
+
+    async function clearDatabase() {
+      await clearResults();
+      try {
+        await initDB();
+        db.clearAllData();
+        log('✓ Database cleared successfully', 'success');
+      } catch (error) {
+        log('✗ Failed to clear database: ' + error.message, 'error');
+      }
+    }
+
+    async function viewDatabase() {
+      await clearResults();
+      try {
+        await initDB();
+        
+        // Export database
+        const exported = await db.exportDatabase();
+        log(`Database size: ${exported.length} bytes`, 'info');
+
+        // Get all data
+        const allSessions = db.db.exec('SELECT * FROM sessions');
+        const allClients = db.db.exec('SELECT * FROM clients');
+        const allQuestions = db.db.exec('SELECT * FROM questions');
+        const allSubmissions = db.db.exec('SELECT * FROM submissions');
+        
+        if (allSessions.length > 0) {
+          logObject('Sessions', allSessions[0]);
+        } else {
+          log('No sessions in database', 'info');
+        }
+
+        if (allClients.length > 0) {
+          logObject('Clients', allClients[0]);
+        } else {
+          log('No clients in database', 'info');
+        }
+
+        if (allQuestions.length > 0) {
+          logObject('Questions', allQuestions[0]);
+        } else {
+          log('No questions in database', 'info');
+        }
+
+        if (allSubmissions.length > 0) {
+          logObject('Submissions', allSubmissions[0]);
+        } else {
+          log('No submissions in database', 'info');
+        }
+
+      } catch (error) {
+        log('✗ Failed to view database: ' + error.message, 'error');
+        console.error(error);
+      }
+    }
+
+    // Auto-run tests on load
+    window.addEventListener('load', () => {
+      log('Database Service Test Page Loaded', 'info');
+      log('Click "Run All Tests" to test the database service', 'info');
+    });
+  </script>
+</body>
+</html>
