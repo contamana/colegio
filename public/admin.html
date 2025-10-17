@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Admin</title>
+  <link rel="stylesheet" href="/admin-styles.css">
+</head>
+<body>
+  <div class="admin-container">
+    <h1>Quiz Admin Panel</h1>
+    
+    <div class="section">
+      <h2>Session Management</h2>
+      <button id="create-session-btn" class="btn btn-primary">Create New Session</button>
+      <div id="session-info" class="info-box"></div>
+    </div>
+
+    <div class="section">
+      <h2>Questions</h2>
+      <div id="questions-list"></div>
+      <button id="add-question-btn" class="btn btn-secondary">Add Question</button>
+    </div>
+
+    <div class="section">
+      <h2>Session Controls</h2>
+      <button id="start-session-btn" class="btn btn-success" disabled>Start Session</button>
+      <button id="next-question-btn" class="btn btn-primary" disabled>Show Next Question</button>
+      <button id="reveal-results-btn" class="btn btn-warning" disabled>Reveal Results</button>
+      <button id="end-session-btn" class="btn btn-danger" disabled>End Session & Show Leaderboard</button>
+    </div>
+
+    <div class="section">
+      <h2>Participants</h2>
+      <div id="participants-list" class="participants-grid"></div>
+    </div>
+  </div>
+
+  <div id="question-modal" class="modal">
+    <div class="modal-content">
+      <h2>Add Question</h2>
+      <form id="question-form">
+        <div class="form-group">
+          <label>Question Text</label>
+          <input type="text" id="question-text-input" required>
+        </div>
+        <div class="form-group">
+          <label>Option 1</label>
+          <input type="text" id="option-1" required>
+        </div>
+        <div class="form-group">
+          <label>Option 2</label>
+          <input type="text" id="option-2" required>
+        </div>
+        <div class="form-group">
+          <label>Option 3</label>
+          <input type="text" id="option-3" required>
+        </div>
+        <div class="form-group">
+          <label>Option 4</label>
+          <input type="text" id="option-4" required>
+        </div>
+        <div class="form-group">
+          <label>Correct Answer (1-4)</label>
+          <input type="number" id="correct-answer" min="1" max="4" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Add Question</button>
+          <button type="button" id="cancel-question-btn" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

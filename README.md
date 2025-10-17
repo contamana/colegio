@@ -1,1 +1,174 @@
-Proyectos Educativos con Telegram bot!
+# Educational Quiz Application with Real-Time Sync
+
+A real-time quiz application with client workflow UI featuring login, waiting room, question presentation, and leaderboard functionality.
+
+## Features
+
+### Client Features
+1. **Anonymous Login Flow** - Users can join quiz sessions with just a username and session ID
+2. **Waiting Room** - Real-time participant count updates while waiting for quiz to start
+3. **Question Presentation** - Interactive question screens with single-submission answer buttons
+4. **Answer Feedback** - Per-question results showing correct/incorrect answers
+5. **Final Leaderboard** - Complete ranking with personal position, score, and stars earned
+6. **Graceful Reconnection** - Automatic state recovery after disconnection
+
+### Technical Features
+- Real-time synchronization using Socket.IO
+- Session-based state management
+- Persistent session storage for reconnection handling
+- Mobile-responsive UI
+- Clean, modern interface
+
+## Installation
+
+```bash
+npm install
+```
+
+## Usage
+
+### Start the Server
+
+```bash
+npm start
+```
+
+The server will start on port 3000 (or the PORT environment variable if set).
+
+### Access the Application
+
+- **Client Interface**: http://localhost:3000
+- **Admin Interface**: http://localhost:3000/admin
+
+### Running a Quiz Session
+
+1. Open the admin interface at http://localhost:3000/admin
+2. Click "Create New Session" to generate a session ID
+3. (Optional) Add custom questions or use the sample questions
+4. Share the client URL with participants (shown in the session info box)
+5. Participants join by entering the session ID and their name
+6. Click "Start Session" to move participants to the waiting room
+7. Click "Show Next Question" to display a question
+8. Wait for participants to answer
+9. Click "Reveal Results" to show the correct answer and update scores
+10. Repeat steps 7-9 for all questions
+11. Click "End Session & Show Leaderboard" to display final rankings
+
+## Architecture
+
+### Server Components
+
+- **Express Server** (`src/server/index.js`) - HTTP server and API endpoints
+- **Session Manager** (`src/server/sessionManager.js`) - Manages quiz sessions, participants, and state
+- **Socket.IO Integration** - Real-time bidirectional communication
+
+### Client Components
+
+- **Client Application** (`public/client.js`) - Quiz participant interface
+- **Admin Panel** (`public/admin.js`) - Quiz management interface
+- **Shared Constants** (`src/shared/constants.js`) - Event types and state definitions
+
+### Communication Flow
+
+```
+Client → Socket.IO → Server → Session Manager → State Update → Socket.IO → All Clients
+```
+
+### Session States
+
+- `LOBBY` - Initial state, accepting participants
+- `WAITING` - Quiz starting, waiting room active
+- `QUESTION` - Active question, accepting answers
+- `QUESTION_RESULTS` - Showing question feedback
+- `FINAL_RESULTS` - Quiz ended, showing leaderboard
+- `ENDED` - Session completed
+
+## API Endpoints
+
+### REST API
+
+- `POST /api/sessions` - Create a new session
+- `GET /api/sessions/:sessionId` - Get session details
+- `POST /api/sessions/:sessionId/start` - Start a session
+- `POST /api/sessions/:sessionId/question/:questionIndex` - Show a question
+- `POST /api/sessions/:sessionId/reveal` - Reveal question results
+- `POST /api/sessions/:sessionId/end` - End session and show leaderboard
+
+### Socket.IO Events
+
+#### Client → Server
+- `client:login` - Join a session
+- `client:submit_answer` - Submit an answer
+- `client:request_state` - Request current state
+- `client:ping` - Keep-alive ping
+
+#### Server → Client
+- `server:login_success` - Login confirmed
+- `server:login_error` - Login failed
+- `server:reconnected` - Reconnection successful
+- `server:state_update` - State change notification
+- `server:session_state_change` - Session state changed
+- `server:question_start` - New question started
+- `server:answer_submitted` - Answer recorded
+- `server:question_results` - Question results available
+- `server:final_leaderboard` - Final rankings available
+- `server:pong` - Ping response
+
+## Reconnection Handling
+
+The application handles disconnections gracefully:
+
+1. Client state is saved to localStorage (sessionId, userId, username)
+2. On reconnection, client automatically attempts to rejoin the session
+3. Server updates the socket ID for the existing participant
+4. Client receives current state and continues from where they left off
+5. Disconnection overlay is shown while reconnecting
+
+## Scoring System
+
+- Correct answer: +100 points and +1 star
+- Incorrect answer: No points
+- Final ranking based on total score
+
+## Development
+
+### Project Structure
+
+```
+project/
+├── src/
+│   ├── server/
+│   │   ├── index.js           # Main server file
+│   │   └── sessionManager.js  # Session management logic
+│   └── shared/
+│       └── constants.js       # Shared constants
+├── public/
+│   ├── index.html            # Client interface
+│   ├── client.js             # Client logic
+│   ├── styles.css            # Client styles
+│   ├── admin.html            # Admin interface
+│   ├── admin.js              # Admin logic
+│   └── admin-styles.css      # Admin styles
+├── package.json
+└── README.md
+```
+
+### Adding New Features
+
+To add new features:
+
+1. Update constants in `src/shared/constants.js` if adding new events
+2. Update session manager in `src/server/sessionManager.js` for server logic
+3. Add Socket.IO event handlers in `src/server/index.js`
+4. Update client logic in `public/client.js`
+5. Update UI components in `public/index.html` and `public/styles.css`
+
+## Browser Support
+
+- Modern browsers with ES6+ support
+- WebSocket support required
+- LocalStorage support required for reconnection
+
+## License
+
+MIT

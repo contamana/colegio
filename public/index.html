@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Client</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app">
+    <div id="login-screen" class="screen active">
+      <div class="container">
+        <h1>Join Quiz Session</h1>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="session-id">Session ID</label>
+            <input type="text" id="session-id" required placeholder="Enter session ID">
+          </div>
+          <div class="form-group">
+            <label for="username">Your Name</label>
+            <input type="text" id="username" required placeholder="Enter your name" maxlength="50">
+          </div>
+          <button type="submit" class="btn btn-primary">Join Session</button>
+        </form>
+        <div id="login-error" class="error-message"></div>
+      </div>
+    </div>
+
+    <div id="waiting-screen" class="screen">
+      <div class="container">
+        <h1>Waiting Room</h1>
+        <div class="waiting-content">
+          <div class="status-icon">⏳</div>
+          <p class="status-message">Waiting for the quiz to start...</p>
+          <div class="participant-info">
+            <p class="participant-name">Welcome, <strong id="display-username"></strong>!</p>
+            <p class="participant-count"><span id="participant-count">0</span> participants joined</p>
+          </div>
+          <div class="connection-status" id="connection-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="question-screen" class="screen">
+      <div class="container">
+        <div class="question-header">
+          <div class="question-progress">
+            Question <span id="question-number">1</span> of <span id="total-questions">10</span>
+          </div>
+          <div class="user-score">
+            <span class="stars" id="user-stars">⭐ 0</span>
+            <span class="score" id="user-score">Score: 0</span>
+          </div>
+        </div>
+        <div class="question-content">
+          <h2 id="question-text">Question will appear here...</h2>
+          <div id="answer-options" class="answer-options">
+          </div>
+          <div id="answer-status" class="answer-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="results-screen" class="screen">
+      <div class="container">
+        <h1>Question Results</h1>
+        <div class="results-content">
+          <div id="answer-feedback" class="answer-feedback">
+          </div>
+          <div class="current-score">
+            <p>Your Score: <strong id="results-score">0</strong></p>
+            <p>Stars Earned: <strong id="results-stars">⭐ 0</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="leaderboard-screen" class="screen">
+      <div class="container">
+        <h1>🏆 Final Leaderboard</h1>
+        <div class="leaderboard-content">
+          <div id="personal-ranking" class="personal-ranking">
+          </div>
+          <div id="leaderboard-list" class="leaderboard-list">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="disconnected-overlay" class="overlay">
+      <div class="overlay-content">
+        <h2>Connection Lost</h2>
+        <p>Attempting to reconnect...</p>
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/client.js"></script>
+</body>
+</html>
